@@ -18,24 +18,25 @@ export function ScoreConverter() {
       const format = file.name.slice(dot + 1).toLowerCase();
       if (
         dot < 0 ||
-        (format !== "xml" && format !== "musicxml" && format !== "ust" && format !== "ustx")
+        (format !== "xml" &&
+          format !== "musicxml" &&
+          format !== "ust" &&
+          format !== "ustx" &&
+          format !== "mid" &&
+          format !== "midi")
       ) {
-        throw new Error("Hãy chọn tệp .musicxml, .xml, .ust hoặc .ustx.");
+        throw new Error("Hãy chọn tệp .musicxml, .xml, .ust, .ustx, .mid hoặc .midi.");
       }
 
       const bytes = await file.arrayBuffer();
-      let source: string;
-      try {
-        source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      } catch {
-        if (format !== "ust") throw new Error("Hãy lưu tệp với mã hóa UTF-8.");
-        source = new TextDecoder("shift_jis", { fatal: true }).decode(bytes);
-      }
-
-      const { content, converted, skipped } = convertScore(source, format);
+      const isMidi = format === "mid" || format === "midi";
+      const { content, converted, skipped } = isMidi
+        ? convertScore(new Uint8Array(bytes), format)
+        : convertScore(decodeScoreText(bytes, format), format);
       const blob = new Blob([format === "ust" ? "\uFEFF" : "", content], {
-        type:
-          format === "xml" || format === "musicxml"
+        type: isMidi
+          ? "audio/midi"
+          : format === "xml" || format === "musicxml"
             ? "application/xml"
             : "text/plain;charset=utf-8",
       });
@@ -62,11 +63,12 @@ export function ScoreConverter() {
         Chỉ điền cho lời ca chưa có thẻ. Ví dụ, <code>bá</code> thành <code>bá [b a]</code>. Các thẻ
         đã có được giữ nguyên.
       </p>
-      <label htmlFor="score-file">Tệp MusicXML, UST hoặc USTX</label>
+      <p>Tệp MIDI cần có lời ca được nhúng sẵn theo mã hóa UTF-8.</p>
+      <label htmlFor="score-file">Tệp MusicXML, UST, USTX hoặc MIDI</label>
       <input
         id="score-file"
         type="file"
-        accept=".musicxml,.xml,.ust,.ustx"
+        accept=".musicxml,.xml,.ust,.ustx,.mid,.midi"
         disabled={busy}
         onChange={(event) => {
           setFile(event.currentTarget.files?.[0]);
@@ -81,4 +83,13 @@ export function ScoreConverter() {
       {error && <p role="alert">{error}</p>}
     </section>
   );
+}
+
+function decodeScoreText(bytes: ArrayBuffer, format: string) {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    if (format !== "ust") throw new Error("Hãy lưu tệp với mã hóa UTF-8.");
+    return new TextDecoder("shift_jis", { fatal: true }).decode(bytes);
+  }
 }
