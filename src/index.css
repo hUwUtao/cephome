@@ -307,3 +307,49 @@ button:disabled {
 .text-center {
   text-align: center;
 }
+
+.score-converter-link {
+  padding: 0.5rem 0;
+  color: var(--color-gray-600);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  border-bottom: 2px solid transparent;
+}
+
+.score-converter-link[aria-current="page"] {
+  color: var(--color-blue-600);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.score-converter {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 36rem;
+}
+
+.score-converter h2 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.score-converter p {
+  margin: 0;
+}
+
+.score-converter label {
+  font-weight: 600;
+}
+
+.score-converter input {
+  max-width: 100%;
+}
+
+.score-converter button {
+  width: auto;
+}
+
+.score-converter [role="alert"] {
+  color: #b91c1c;
+}

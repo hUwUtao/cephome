@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { transcribeText } from "../engine/vmora/index.ts";
 import { APITester } from "./APITester.tsx";
+import { ScoreConverter } from "./ScoreConverter.tsx";
 import "./index.css";
 
 const STORAGE_KEY = "cevio-transcriber-input";
@@ -10,6 +11,7 @@ export function App() {
     const hash = window.location.hash;
     if (hash === "#/guide" || hash === "#/integration") return "guide";
     if (hash === "#/api-test") return "api-test";
+    if (hash === "#/score-converter") return "score-converter";
     return "transcribe";
   });
 
@@ -20,6 +22,8 @@ export function App() {
         setRoute("guide");
       } else if (hash === "#/api-test") {
         setRoute("api-test");
+      } else if (hash === "#/score-converter") {
+        setRoute("score-converter");
       } else {
         setRoute("transcribe");
       }
@@ -147,7 +151,9 @@ export function App() {
           </div>
 
           {/* Thanh Điều Hướng */}
-          <nav style={{ display: "flex", gap: "2rem", alignItems: "center" }}>
+          <nav
+            style={{ display: "flex", flexWrap: "wrap", columnGap: "2rem", alignItems: "center" }}
+          >
             <button
               onClick={() => navigateTo("transcribe")}
               className="font-medium"
@@ -183,6 +189,13 @@ export function App() {
             >
               Tích Hợp
             </button>
+            <a
+              href="#/score-converter"
+              aria-current={route === "score-converter" ? "page" : undefined}
+              className="score-converter-link"
+            >
+              Chuyển đổi bản nhạc
+            </a>
             <a
               href="https://github.com/hUwUtao/cephome"
               target="_blank"
@@ -318,6 +331,8 @@ export function App() {
               </section>
             </div>
           )}
+
+          {route === "score-converter" && <ScoreConverter />}
 
           {route === "guide" && (
             <article style={{ marginTop: "1rem", marginBottom: "1rem" }}>
