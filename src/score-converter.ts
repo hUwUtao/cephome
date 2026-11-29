@@ -1,10 +1,21 @@
 import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import { isMap, isScalar, isSeq, parseDocument } from "yaml";
 import { transcribeSyllable } from "../engine/vmora/index.ts";
+import { rewriteMidiLyrics } from "./midi-lyrics.ts";
 
-export type ScoreFormat = "musicxml" | "xml" | "ust" | "ustx";
+export type ScoreFormat = "musicxml" | "xml" | "ust" | "ustx" | "mid" | "midi";
 
-export function convertScore(source: string, format: ScoreFormat) {
+type ConversionResult<T> = { content: T; converted: number; skipped: number };
+
+export function convertScore(
+  source: string,
+  format: Exclude<ScoreFormat, "mid" | "midi">,
+): ConversionResult<string>;
+export function convertScore(
+  source: Uint8Array,
+  format: "mid" | "midi",
+): ConversionResult<Uint8Array<ArrayBuffer>>;
+export function convertScore(source: string | Uint8Array, format: ScoreFormat) {
   let converted = 0;
   let skipped = 0;
 
@@ -27,6 +38,25 @@ export function convertScore(source: string, format: ScoreFormat) {
     return `${text} [${phonemes.replaceAll(",", " ")}]${lyric.slice(text.length)}`;
   }
 
+  if (format === "mid" || format === "midi") {
+    if (typeof source === "string") throw new Error("Tệp MIDI phải ở dạng nhị phân.");
+    const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+    const encoder = new TextEncoder();
+    const content = rewriteMidiLyrics(source, (bytes) => {
+      let lyric: string;
+      try {
+        lyric = decoder.decode(bytes);
+      } catch {
+        skipped++;
+        return;
+      }
+      const updated = annotate(lyric);
+      if (updated !== lyric) return encoder.encode(updated);
+    });
+    return { content, converted, skipped };
+  }
+
+  if (typeof source !== "string") throw new Error("Tệp phải ở dạng văn bản.");
   let content: string;
   switch (format) {
     case "musicxml":

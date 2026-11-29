@@ -247,7 +247,7 @@ function positiveModulo(value: number, base: number): number {
   return ((value % base) + base) % base;
 }
 
-class MidiReader {
+export class MidiReader {
   offset = 0;
 
   constructor(private readonly data: Uint8Array) {}
