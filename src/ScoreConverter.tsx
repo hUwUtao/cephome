@@ -46,7 +46,7 @@ export function ScoreConverter() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage(
-        `Đã thêm âm vị cho ${converted} lời ca.${skipped ? ` Có ${skipped} lời ca không phiên âm được.` : ""}`,
+        `Đã điền thẻ âm vị cho ${converted} lời ca.${skipped ? ` Có ${skipped} lời ca không phiên âm được.` : ""}`,
       );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Không thể chuyển đổi tệp.");
@@ -57,10 +57,10 @@ export function ScoreConverter() {
 
   return (
     <section aria-labelledby="score-converter-title" className="score-converter">
-      <h2 id="score-converter-title">Chuyển đổi lời ca trong bản nhạc</h2>
+      <h2 id="score-converter-title">Điền thẻ âm vị còn thiếu</h2>
       <p>
-        Thêm âm vị vào lời ca, ví dụ <code>bá [b a]</code>. Tệp được xử lý ngay trong trình duyệt và
-        tải xuống theo định dạng gốc.
+        Chỉ điền cho lời ca chưa có thẻ. Ví dụ, <code>bá</code> thành <code>bá [b a]</code>. Các thẻ
+        đã có được giữ nguyên.
       </p>
       <label htmlFor="score-file">Tệp MusicXML, UST hoặc USTX</label>
       <input
@@ -75,7 +75,7 @@ export function ScoreConverter() {
         }}
       />
       <button type="button" className="bg-blue-600" disabled={!file || busy} onClick={download}>
-        {busy ? "Đang chuyển đổi…" : "Chuyển đổi và tải xuống"}
+        {busy ? "Đang điền thẻ…" : "Điền thẻ và tải xuống"}
       </button>
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}

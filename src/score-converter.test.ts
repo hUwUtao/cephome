@@ -33,6 +33,8 @@ test("UST keeps rests, timing, and line endings", () => {
     "Length=480",
     "[#0001]",
     "Lyric=R",
+    "[#0002]",
+    "Lyric=bá [manual]",
     "[#TRACKEND]",
     "",
   ].join("\r\n");
